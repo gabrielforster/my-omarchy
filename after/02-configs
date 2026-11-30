@@ -55,3 +55,8 @@ install -Dm644 "$repo_dir/files/omasnap/omasnap.conf" ~/.config/omasnap/omasnap.
 # --- helper scripts --------------------------------------------------------
 mkdir -p ~/.config/scripts
 install -m755 "$repo_dir"/files/scripts/*.sh ~/.config/scripts/
+# Display helpers are meant to be typed, so expose them on PATH without the .sh.
+mkdir -p ~/.local/bin
+for s in display-mirror display-extend; do
+  ln -sfn ~/.config/scripts/$s.sh ~/.local/bin/$s
+done

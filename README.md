@@ -251,6 +251,16 @@ Four deviations from the guide, all deliberate:
   produces a silently un-signed fallback loader. Anything that rewrites the ESP
   has to happen before the signing step, never after.
 
+### Out-of-tree kernel modules
+
+With Secure Boot on, the kernel boots with `lockdown=integrity` and refuses
+unsigned modules (`Lockdown: modprobe: unsigned module loading is restricted`).
+`*-dkms` packages build unsigned modules on the machine, so use Omarchy's
+prebuilt `linux-omarchy-*` module packages instead. This bit the OBS virtual
+camera: `v4l2loopback-dkms` never loaded, and OBS only reported "Starting the
+output failed". `scripts/01-packages` installs `linux-omarchy-v4l2loopback`
+and removes the DKMS package if it is there.
+
 ### Windows in the boot menu
 
 Not covered by [omarchy#2296][sb-guide]: the guide gets Windows *booting* under

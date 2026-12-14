@@ -9,7 +9,22 @@ omarchy pkg add \
   cmake ninja gettext base-devel unzip wl-clipboard \
   ttf-ubuntu-nerd ttf-ubuntu-mono-nerd ttf-firacode-nerd otf-firamono-nerd ttf-adwaitamono-nerd \
   networkmanager-openvpn \
-  dbeaver discord obs-studio
+  dbeaver discord obs-studio \
+  linux-omarchy-v4l2loopback v4l2loopback-utils
+
+# OBS virtual camera. Omarchy's prebuilt module is signed with the kernel's
+# build key; v4l2loopback-dkms builds an unsigned one that Secure Boot's
+# lockdown refuses to load, and its copy in updates/ shadows the signed one.
+# Only matches linux-omarchy: other Omarchy kernels need their own
+# linux-omarchy-*-v4l2loopback.
+if pacman -Q v4l2loopback-dkms &>/dev/null; then
+  sudo pacman -R --noconfirm v4l2loopback-dkms
+fi
+
+echo 'options v4l2loopback exclusive_caps=1 card_label="OBS Cam"' |
+  sudo tee /etc/modprobe.d/v4l2loopback.conf >/dev/null
+echo v4l2loopback | sudo tee /etc/modules-load.d/v4l2loopback.conf >/dev/null
+sudo modprobe v4l2loopback
 
 # Already shipped by Omarchy, listed so the intent is on record:
 #   eza bat fd ripgrep fzf zoxide starship tmux neovim docker lazygit jq btop

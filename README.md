@@ -137,8 +137,10 @@ and the `SUPER+L` rebind:
   `~/.local/state/omarchy/workspace-layouts/`. It is a plain dwindle ↔
   scrolling toggle again (`files/scripts/hypr-layout-toggle.sh`, which drives
   Omarchy's own toggle in whichever direction skips floating), and
-  `SUPER+ALT+L` is unbound. A workspace stuck in an unwanted layout: press
-  `SUPER+L` until it reads tiling, or delete its file in that directory.
+  `SUPER+ALT+L` is unbound. `after/06-hypr` deletes the saved layouts of
+  workspaces 1–6 and 10 so they start in dwindle again. A workspace stuck in an
+  unwanted layout: press `SUPER+L` until it reads tiling, or delete its file in
+  that directory.
 
 Remove `require("hypr.tiling")` from `~/.config/hypr/hyprland.lua` to go back
 to 4.5's border resizing.

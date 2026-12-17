@@ -61,6 +61,10 @@ omarchy hyprland window transparency opaque
 # before the require is in place would write the file again.
 rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/monitor-workspaces"
 
+# Forget the per-workspace layouts 4.5's SUPER+L cycle saved (floating among
+# them), so these workspaces fall back to default.lua's dwindle.
+rm -f "${XDG_STATE_HOME:-$HOME/.local/state}"/omarchy/workspace-layouts/{1,2,3,4,5,6,10}.lua
+
 hyprctl reload
 echo "--- hyprctl configerrors (empty is good) ---"
 hyprctl configerrors

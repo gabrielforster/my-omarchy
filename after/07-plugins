@@ -45,9 +45,14 @@ for dir in "$repo_dir"/files/omarchy/plugins/*/; do
   id=$(basename "$dir")
   mkdir -p "$PLUGIN_DIR/$id"
   cp -rT "$dir" "$PLUGIN_DIR/$id"
-  # Third-party service plugins start disabled.
-  omarchy plugin enable "$id" >/dev/null
   echo "  synced   $id"
+done
+# A plugin folder that is new to the running shell is unknown to it until a
+# rescan, and `omarchy plugin enable` refuses unknown ids. Third-party service
+# plugins start disabled, hence the enable.
+omarchy-shell -q shell rescanPlugins || true
+for dir in "$repo_dir"/files/omarchy/plugins/*/; do
+  omarchy plugin enable "$(basename "$dir")" >/dev/null
 done
 
 echo

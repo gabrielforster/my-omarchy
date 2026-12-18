@@ -11,8 +11,8 @@
 --     split instead of focusing/clicking into the window.
 --   * The scratchpad (SUPER + S) lost its vertical slide animation.
 --
--- SUPER + L (layout toggle) is handled in bindings.lua, SUPER + 1..0 / Tab
--- in workspaces.lua.
+-- The layout switching keys are unbound in bindings.lua, SUPER + 1..0 / Tab
+-- live in workspaces.lua.
 --
 -- Loaded from hyprland.lua, after Omarchy's defaults. To go back to 4.5's
 -- behaviour: remove `require("hypr.tiling")` there.

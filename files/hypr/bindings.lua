@@ -87,16 +87,14 @@ o.rebind("SUPER + SHIFT + O", "OBS", { launch = "obs", focus = "^com.obsproject.
 o.rebind("SUPER + SHIFT + Q", "Close window", hl.dsp.window.close())
 
 
--- Workspace layout toggle as before Omarchy 4.5: dwindle <-> scrolling only.
--- WAS: 4.5's three-way cycle dwindle -> scrolling -> floating, where
--- floating floats every window and makes the workspace click-to-focus.
--- `omarchy hyprland workspace layout default floating` or the Appearance
--- menu still reach floating on purpose.
-o.rebind("SUPER + L", "Toggle workspace layout (tiling/scrolling)", scripts .. "/hypr-layout-toggle.sh")
-
--- WAS: "Cycle workspace layout back", new in 4.5. With two layouts there is
--- no "back"; dropped.
+-- No workspace layout switching: every workspace stays in the dwindle tiling
+-- that after/06-hypr sets up.
+-- WAS: SUPER + L cycled dwindle -> scrolling -> floating, SUPER + ALT + L
+-- cycled back, and XF86Display (the laptop's display Fn key) cycled too.
+-- All three dropped.
+hl.unbind("SUPER + L")
 hl.unbind("SUPER + ALT + L")
+hl.unbind("XF86Display")
 
 
 -- ---------------------------------------------------------------------------
@@ -165,7 +163,6 @@ o.bind("SUPER + R", "Resize mode", hl.dsp.submap("resize"))
 --       window groups: SUPER + G toggles grouping and draws a tab bar,
 --       SUPER + CTRL + LEFT/RIGHT moves between grouped windows.
 --       SUPER + S stays scratchpad, SUPER + W stays close window.
---       (SUPER + L toggles the workspace layout, tiling <-> scrolling.)
 --
 --   exec dunst / nm-applet / picom / copyq / xss-lock / dex
 --       All handled by omarchy-shell and Hyprland natively.

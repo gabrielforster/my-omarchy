@@ -126,7 +126,7 @@ from `~/.config/hypr/hyprland.lua` to go back to per-monitor workspaces.
 **Tiling as before 4.5.** Diffing `omarchy-settings` 4.0.6 against 4.5.0, the
 layout itself is unchanged (dwindle, `preserve_split`, `force_split = 2`, same
 gaps and borders). What changed around it is undone by `files/hypr/tiling.lua`
-and the `SUPER+L` rebind:
+and the unbound layout keys:
 
 - `resize_on_border` went `false` → `true`, with an 8px extended grab area, so
   every border between tiles became a drag handle. Back off.
@@ -134,13 +134,10 @@ and the `SUPER+L` rebind:
 - `SUPER+L` became a three-way cycle dwindle → scrolling → **floating** (which
   floats every window, makes the workspace click-to-focus and adds titlebars),
   and the choice is saved per workspace in
-  `~/.local/state/omarchy/workspace-layouts/`. It is a plain dwindle ↔
-  scrolling toggle again (`files/scripts/hypr-layout-toggle.sh`, which drives
-  Omarchy's own toggle in whichever direction skips floating), and
-  `SUPER+ALT+L` is unbound. `after/06-hypr` deletes the saved layouts of
-  workspaces 1–6 and 10 so they start in dwindle again. A workspace stuck in an
-  unwanted layout: press `SUPER+L` until it reads tiling, or delete its file in
-  that directory.
+  `~/.local/state/omarchy/workspace-layouts/`. Layout switching is gone
+  altogether: `SUPER+L`, `SUPER+ALT+L` and `XF86Display` are unbound, so every
+  workspace stays dwindle. `after/06-hypr` deletes the saved layouts of
+  workspaces 1–6 and 10 so they start in dwindle again.
 
 Remove `require("hypr.tiling")` from `~/.config/hypr/hyprland.lua` to go back
 to 4.5's border resizing.
@@ -161,7 +158,6 @@ to 4.5's border resizing.
 | `SUPER+Shift+O` | OBS | Obsidian webapp → **dropped** |
 | `SUPER+Shift+Q` | close window | Calculator (new in 4.5) → still on `XF86Calculator` |
 | `SUPER+V` | dwindle preselect down | universal paste → `CTRL+V` |
-| `SUPER+L` | layout toggle, dwindle ↔ scrolling | 4.5's three-way cycle incl. floating → floating **dropped** from the key; `SUPER+ALT+L` (cycle back) unbound |
 
 **Added on free keys:** `SUPER+N` (file manager),
 `SUPER+E` (toggle split), `SUPER+Shift+H` (dwindle preselect right),
@@ -217,7 +213,6 @@ Deployed to `~/.config/scripts/`; `display-mirror` and `display-extend` are also
 | `herdr-sessionizer.sh` | Same picker → herdr workspace. Focuses by `label` if it exists, else creates with `--cwd --label --focus`. |
 | `herdr-focus-blocked.sh` | Cycles focus through agents waiting on you: `blocked` first, then `done` with an unseen completion (focusing marks it seen). Bound to `prefix+shift+o`. |
 | `herdr-new-worktree.sh` | Popup on `prefix+shift+g` (replacing herdr's built-in worktree dialog): asks for a branch name, creates the worktree with `--focus`, then focuses it again — on herdr 0.9 the built-in dialog leaves the attached client on the old workspace about half the time. `prefix+shift+d` removes a worktree, so closing a workspace moves to `prefix+d`. |
-| `hypr-layout-toggle.sh` | Pre-4.5 `SUPER+L`: dwindle ↔ scrolling, never floating. |
 | `hypr-focus-mode-toggle.sh` | i3's `focus mode_toggle` — Hyprland has no equivalent, so this walks the client list. Bound to `SUPER+SPACE`. |
 | `discord-mic-mute.sh` | `1`/`0` mutes or unmutes only Discord's mic stream in PipeWire, leaving the mic itself live. `F9` holds it around push-to-talk dictation, so Superwhisper hears you and the Discord call does not. |
 | `display-mirror.sh` / `display-extend.sh` | Mirror the laptop display onto the first external monitor, or go back to extended. Wrappers over Omarchy's `omarchy-hyprland-monitor-internal-mirror on/off` (also toggled by `SUPER+CTRL+ALT+Delete`). |

@@ -84,8 +84,14 @@ o.rebind("SUPER + SHIFT + O", "OBS", { launch = "obs", focus = "^com.obsproject.
 -- beside the neighbour in that direction, so the layout reshapes as in i3.
 -- WAS: swap with the neighbour, which only exchanges two windows and never
 -- changes the layout's shape. Dropped.
+-- Defined further down, with the split keys; the edge follows a moved window.
+local preselect_edge_refresh
 for key, dir in pairs({ LEFT = "l", RIGHT = "r", UP = "u", DOWN = "d" }) do
-  o.rebind("SUPER + SHIFT + " .. key, "Move window " .. key:lower(), hl.dsp.window.move({ direction = dir }))
+  local move = hl.dsp.window.move({ direction = dir })
+  o.rebind("SUPER + SHIFT + " .. key, "Move window " .. key:lower(), function()
+    hl.dispatch(move)
+    preselect_edge_refresh()
+  end)
 end
 
 
@@ -122,8 +128,48 @@ o.bind("SUPER + E", "Toggle window split", hl.dsp.layout("togglesplit"))
 -- longer side (force_split = 2: right or below).
 -- SUPER + V replaces Omarchy's universal paste (CTRL + V still pastes
 -- everywhere); SUPER + H was unbound.
-o.bind("SUPER + H", "Split horizontal (next window right)", hl.dsp.layout("preselect r"))
-o.rebind("SUPER + V", "Split vertical (next window below)", hl.dsp.layout("preselect d"))
+--
+-- Like i3's split indicator, a pending preselect thickens the focused
+-- window's edge on the side the next window will open: a bar drawn by the
+-- io.github.gabrielforster.preselect-edge shell plugin (Hyprland's own border
+-- is one width all round). It follows focus and moves, since the preselect
+-- is still pending then, and goes when the next tiled window opens.
+local preselect_pending = nil -- "right" | "bottom"
+local preselect_edge = "omarchy-shell -q io.github.gabrielforster.preselect-edge "
+
+preselect_edge_refresh = function()
+  if not preselect_pending then return end
+  local w = hl.get_active_window()
+  local m = w and w.monitor
+  if not w or w.floating or not m then
+    hl.exec_cmd(preselect_edge .. "clear")
+    return
+  end
+  hl.exec_cmd(string.format("%sshow %s %d %d %d %d '%s'", preselect_edge, preselect_pending,
+    w.at.x - m.x, w.at.y - m.y, w.size.x, w.size.y, m.name))
+end
+
+local function preselect(dir, side)
+  local dispatch = hl.dsp.layout("preselect " .. dir)
+  return function()
+    hl.dispatch(dispatch)
+    preselect_pending = side
+    preselect_edge_refresh()
+  end
+end
+
+o.bind("SUPER + H", "Split horizontal (next window right)", preselect("r", "right"))
+o.rebind("SUPER + V", "Split vertical (next window below)", preselect("d", "bottom"))
+
+hl.on("window.active", function() preselect_edge_refresh() end)
+hl.on("window.open", function(window)
+  -- A floating window (a dialog, a popup) doesn't use up the preselect.
+  if not preselect_pending or (window and window.floating) then return end
+  preselect_pending = nil
+  hl.exec_cmd(preselect_edge .. "clear")
+end)
+-- A reload forgets the pending state, so drop a bar left over from before.
+hl.exec_cmd(preselect_edge .. "clear")
 
 -- Clipboard history on SUPER + SHIFT + V. Omarchy binds this to
 -- SUPER + CTRL + V by default; that binding is left in place as well.

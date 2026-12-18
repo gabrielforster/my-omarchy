@@ -38,6 +38,19 @@ for entry in "${PLUGINS[@]}"; do
 done
 
 echo
+echo "==> Syncing plugins kept in this repo"
+# Copied over the installed folder; the shell reloads a plugin when its files
+# change.
+for dir in "$repo_dir"/files/omarchy/plugins/*/; do
+  id=$(basename "$dir")
+  mkdir -p "$PLUGIN_DIR/$id"
+  cp -rT "$dir" "$PLUGIN_DIR/$id"
+  # Third-party service plugins start disabled.
+  omarchy plugin enable "$id" >/dev/null
+  echo "  synced   $id"
+done
+
+echo
 echo "==> Splicing the widgets into bar.layout.right"
 ids=$(printf '%s\n' "${PLUGINS[@]}" | cut -d'|' -f1 | jq -R . | jq -s .)
 entries=$(jq -n --argjson ids "$ids" '

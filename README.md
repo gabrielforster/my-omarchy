@@ -165,9 +165,14 @@ to 4.5's border resizing.
 `SUPER+Shift+V` (clipboard history), `SUPER+R`
 (resize submap, same `j`/`k`/`l`/`ç` keys as i3).
 
-A preselect (`SUPER+H` / `SUPER+V`) applies to the next window only and has
-no on-screen indicator. Without one, a new window splits the focused one along
-its longer side, to the right or below.
+A preselect (`SUPER+H` / `SUPER+V`) applies to the next window only. While
+one is pending, the focused window gets a thick bar on the side where the next
+window will open, like i3's split indicator. Hyprland draws one border width
+all round, so the bar comes from a small shell plugin,
+`files/omarchy/plugins/io.github.gabrielforster.preselect-edge`, which
+`after/07-plugins` installs and enables. It follows focus and moves, and goes
+away when the next tiled window opens. Without a preselect, a new window
+splits the focused one along its longer side, to the right or below.
 
 **Not ported:**
 

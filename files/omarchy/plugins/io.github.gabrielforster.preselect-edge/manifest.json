@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.gabrielforster.preselect-edge",
+  "name": "Preselect Edge",
+  "version": "1.0.0",
+  "author": "gabrielforster",
+  "description": "Draws a thick bar on the side of the focused window where the next window will open, while a dwindle preselect (SUPER+H / SUPER+V) is pending.",
+  "kinds": ["service"],
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

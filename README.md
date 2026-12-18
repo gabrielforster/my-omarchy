@@ -22,6 +22,10 @@ Both directories are numbered because `run` executes in sorted order and some
 steps genuinely depend on earlier ones (`05-cli-tools` needs the Rust toolchain
 that `04-mise` installs). The numbers are the dependency order, not decoration.
 
+## Game development
+
+See [Unreal Engine and Blender](game-dev/README.md) for the optional Linux editor, Vulkan checks and Git LFS setup. These steps run separately from `./run`.
+
 ## Usage
 
 Run everything:

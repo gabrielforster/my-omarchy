@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+die() { echo "$*" >&2; exit 1; }
+[[ $# == 1 && -f $1 && $1 == *.zip ]] || die "Usage: $0 /path/to/Epic-Linux-editor.zip"
+archive=$(realpath "$1")
+base="$HOME/.local/share/unreal-engine"
+name=$(basename "$archive" .zip)
+[[ $name =~ ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$ ]] || die "Use a simple archive name without spaces."
+dest="$base/$name"
+apps="$HOME/.local/share/applications"
+mkdir -p "$base" "$apps" "$HOME/.local/bin" "$HOME/Unreal Projects"
+[[ ! -e $dest ]] || die "Already exists: $dest"
+link="$HOME/.local/bin/unreal-editor"
+[[ ! -e $link || -L $link ]] || die "Refusing to replace $link"
+bytes=$(LC_ALL=C unzip -Z -t "$archive" | awk 'END {print $3}')
+[[ $bytes =~ ^[0-9]+$ ]] || die "Cannot determine archive size"
+free=$(df -B1 --output=avail "$base" | tail -1)
+(( free > bytes )) || die "Insufficient space for $bytes uncompressed bytes"
+stage=$(mktemp -d "$base/.install.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+bsdtar -xf "$archive" -C "$stage"
+shopt -s nullglob
+editors=("$stage"/Engine/Binaries/Linux/UnrealEditor "$stage"/*/Engine/Binaries/Linux/UnrealEditor)
+found=()
+for file in "${editors[@]}"; do
+  if [[ -f $file ]]; then found+=("$file"); fi
+done
+(( ${#found[@]} == 1 )) || die "Expected one Linux UnrealEditor in the ZIP"
+chmod +x "${found[0]}"
+editor="$dest/${found[0]#"$stage"/}"
+mv -T "$stage" "$dest"
+ln -sfnT "$editor" "$link"
+cat > "$apps/unreal-editor.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Unreal Editor
+Exec="$editor" %f
+Icon=applications-development
+Categories=Development;
+Terminal=false
+DESKTOP
+echo "Installed $editor"

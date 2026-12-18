@@ -110,7 +110,7 @@ Where my setup and Omarchy's disagreed, and which won.
 `files/hypr/bindings.lua` carries this mapping with the reasoning inline. Summary:
 
 **Already identical — nothing bound.** `SUPER+Return`, `SUPER+F` (fullscreen),
-`SUPER+arrows` (focus), `SUPER+Shift+arrows` (move), and every `XF86`
+`SUPER+arrows` (focus) and every `XF86`
 media/brightness key.
 
 **Shared workspaces, not per monitor.** Omarchy 4.5 gave every monitor its own
@@ -157,12 +157,17 @@ to 4.5's border resizing.
 | `SUPER+Shift+X` | lock | X webapp → **dropped** |
 | `SUPER+Shift+O` | OBS | Obsidian webapp → **dropped** |
 | `SUPER+Shift+Q` | close window | Calculator (new in 4.5) → still on `XF86Calculator` |
-| `SUPER+V` | dwindle preselect down | universal paste → `CTRL+V` |
+| `SUPER+V` | next window opens below (dwindle preselect) | universal paste → `CTRL+V` |
+| `SUPER+Shift+arrows` | move window, i3-style (the layout reshapes) | swap with the neighbour → **dropped** |
 
 **Added on free keys:** `SUPER+N` (file manager),
-`SUPER+E` (toggle split), `SUPER+Shift+H` (dwindle preselect right),
+`SUPER+E` (toggle split), `SUPER+H` (next window opens right),
 `SUPER+Shift+V` (clipboard history), `SUPER+R`
 (resize submap, same `j`/`k`/`l`/`ç` keys as i3).
+
+A preselect (`SUPER+H` / `SUPER+V`) applies to the next window only and has
+no on-screen indicator. Without one, a new window splits the focused one along
+its longer side, to the right or below.
 
 **Not ported:**
 

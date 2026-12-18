@@ -14,7 +14,6 @@ local scripts = os.getenv("HOME") .. "/.config/scripts"
 --                                              `omarchy default terminal ghostty`)
 --   SUPER + F                 Fullscreen
 --   SUPER + ARROWS            Focus left/down/up/right
---   SUPER + SHIFT + ARROWS    Move (swap) window
 --   SUPER + 1..0              Switch to workspace       } shared across monitors
 --   SUPER + SHIFT + 1..0      Move window to workspace  } as in i3; Omarchy 4.5
 --                                                         made them per monitor,
@@ -81,6 +80,15 @@ o.rebind("SUPER + SHIFT + X", "Lock system", "omarchy-system-lock")
 o.rebind("SUPER + SHIFT + O", "OBS", { launch = "obs", focus = "^com.obsproject.Studio$" })
 
 
+-- i3: `$mod+Shift+<arrow>` move window. The window leaves its spot and lands
+-- beside the neighbour in that direction, so the layout reshapes as in i3.
+-- WAS: swap with the neighbour, which only exchanges two windows and never
+-- changes the layout's shape. Dropped.
+for key, dir in pairs({ LEFT = "l", RIGHT = "r", UP = "u", DOWN = "d" }) do
+  o.rebind("SUPER + SHIFT + " .. key, "Move window " .. key:lower(), hl.dsp.window.move({ direction = dir }))
+end
+
+
 -- i3: `$mod+Shift+q` kill window. SUPER + W and SUPER + Q still work too.
 -- WAS: Calculator (omacalc), new in Omarchy 4.5 (it moved here from
 -- SUPER + CTRL + Q). XF86Calculator still opens it.
@@ -109,12 +117,12 @@ o.bind("SUPER + E", "Toggle window split", hl.dsp.layout("togglesplit"))
 
 -- i3: `$mod+h` / `$mod+v` set the split direction for the NEXT window.
 -- Hyprland's dwindle calls this "preselect": h -> new window to the right,
--- v -> new window below. SUPER + SHIFT + V went to the clipboard history
--- (below), so the vertical preselect takes bare SUPER + V, replacing
--- Omarchy's universal paste there (CTRL + V still pastes everywhere).
--- The horizontal one stays on SHIFT for now; bare SUPER + H is free if the
--- pair should ever be symmetric again.
-o.bind("SUPER + SHIFT + H", "Split horizontal (next window right)", hl.dsp.layout("preselect r"))
+-- v -> new window below. It applies to the next window only and shows no
+-- indicator; without one, the new window splits the focused one along its
+-- longer side (force_split = 2: right or below).
+-- SUPER + V replaces Omarchy's universal paste (CTRL + V still pastes
+-- everywhere); SUPER + H was unbound.
+o.bind("SUPER + H", "Split horizontal (next window right)", hl.dsp.layout("preselect r"))
 o.rebind("SUPER + V", "Split vertical (next window below)", hl.dsp.layout("preselect d"))
 
 -- Clipboard history on SUPER + SHIFT + V. Omarchy binds this to

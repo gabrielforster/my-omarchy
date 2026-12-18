@@ -180,5 +180,9 @@ o.bind("SUPER + R", "Resize mode", hl.dsp.submap("resize"))
 -- Remove these lines to give the keys back to applications.
 if o.dictation_installed and o.dictation_installed() then
   o.bind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
-  o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+  -- F9: hold to dictate while Discord is muted (only Discord's stream, so
+  -- Superwhisper and other apps keep the mic); release to stop and unmute.
+  local mute = scripts .. "/discord-mic-mute.sh"
+  o.bind_hold("F9", "Mute Discord + start dictation", mute .. " 1; omarchy-dictation start",
+    "Stop dictation + unmute Discord", "omarchy-dictation stop; " .. mute .. " 0")
 end

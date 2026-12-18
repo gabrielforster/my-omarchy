@@ -219,6 +219,7 @@ Deployed to `~/.config/scripts/`; `display-mirror` and `display-extend` are also
 | `herdr-new-worktree.sh` | Popup on `prefix+shift+g` (replacing herdr's built-in worktree dialog): asks for a branch name, creates the worktree with `--focus`, then focuses it again — on herdr 0.9 the built-in dialog leaves the attached client on the old workspace about half the time. `prefix+shift+d` removes a worktree, so closing a workspace moves to `prefix+d`. |
 | `hypr-layout-toggle.sh` | Pre-4.5 `SUPER+L`: dwindle ↔ scrolling, never floating. |
 | `hypr-focus-mode-toggle.sh` | i3's `focus mode_toggle` — Hyprland has no equivalent, so this walks the client list. Bound to `SUPER+SPACE`. |
+| `discord-mic-mute.sh` | `1`/`0` mutes or unmutes only Discord's mic stream in PipeWire, leaving the mic itself live. `F9` holds it around push-to-talk dictation, so Superwhisper hears you and the Discord call does not. |
 | `display-mirror.sh` / `display-extend.sh` | Mirror the laptop display onto the first external monitor, or go back to extended. Wrappers over Omarchy's `omarchy-hyprland-monitor-internal-mirror on/off` (also toggled by `SUPER+CTRL+ALT+Delete`). |
 
 ## Notes on Omarchy defaults worth knowing

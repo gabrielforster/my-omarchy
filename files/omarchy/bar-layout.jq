@@ -13,3 +13,7 @@
     ( .bar.layout.right | map(select(.id != "omarchy.monitor")) )
   + ( .bar.layout.right | map(select(.id == "omarchy.monitor")) )
 )
+# The built-in widget hides itself on single-layout keyboards.
+| if any(.bar.layout[][]; .id == "omarchy.keyboard-layout") then .
+  else .bar.layout.right |= ([{"id":"omarchy.keyboard-layout"}] + .)
+  end

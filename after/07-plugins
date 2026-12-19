@@ -78,9 +78,11 @@ else
   echo "  updated"
 fi
 
-# Superwhisper's dictation language sits beside the keyboard layout. `put`
-# leaves the widget where it is once it is on the bar, so re-runs keep it.
-omarchy bar put io.github.gabrielforster.dictation-language --after omarchy.keyboard-layout >/dev/null
+# Superwhisper's dictation language sits right after the keyboard layout.
+# `put` adds it when missing but can ignore --after on a plugin the shell has
+# only just discovered, so `move` puts it in place on every run.
+omarchy bar put io.github.gabrielforster.dictation-language >/dev/null
+omarchy bar move io.github.gabrielforster.dictation-language --after omarchy.keyboard-layout >/dev/null
 
 echo
 echo "==> Resulting right section"

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.gabrielforster.dictation-language",
+  "name": "Dictation language",
+  "version": "1.0.0",
+  "author": "gabrielforster",
+  "description": "Shows Superwhisper's dictation language in the bar. Click toggles English and Portuguese.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Dictation language",
+    "description": "Superwhisper's dictation language. Left click toggles EN/PT, right click opens the language list.",
+    "category": "Status",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

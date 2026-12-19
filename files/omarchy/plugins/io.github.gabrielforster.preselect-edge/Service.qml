@@ -8,7 +8,7 @@ import qs.Commons as Commons
 // border width all round a window, so the thick edge is a bar in a
 // click-through overlay, laid over the window's border and the gap beside it.
 //
-// Driven entirely from files/hypr/bindings.lua, which knows when a preselect
+// Driven entirely from ~/.config/hypr/bindings.lua, which knows when a preselect
 // is pending and where the focused window is:
 //   omarchy-shell io.github.gabrielforster.preselect-edge show <right|bottom> <x> <y> <w> <h> <monitor>
 //   omarchy-shell io.github.gabrielforster.preselect-edge clear

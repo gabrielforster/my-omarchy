@@ -1,62 +1,65 @@
 #!/usr/bin/env bash
-# Config repos and dotfiles.
-#
-# Every Omarchy-shipped file replaced here is backed up next to the original
-# as <name>.omarchy-backup-<timestamp> first.
+# Keep home as the work tree of a bare dotfiles repository.
 set -euo pipefail
+cd "$HOME"
+url=git@github.com:gabrielforster/dotfiles.git
+backup_dir="$HOME/.local/state/my-omarchy/backups/$(date +%Y%m%d-%H%M%S)-$$"
+backup() {
+  [[ -e $1 || -L $1 ]] || return 0
+  mkdir -p "$backup_dir/$(dirname "$1")"
+  mv -- "$1" "$backup_dir/$1"
+  echo "Saved $1 in $backup_dir"
+}
 
-repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ts=$(date +%Y%m%d-%H%M%S)
-
-backup() { [[ -e $1 ]] && cp -r "$1" "$1.omarchy-backup-$ts" && echo "backed up $1"; return 0; }
-
-# --- zsh config (submodule of the dotfiles repo, used standalone here) ------
-if [[ ! -d ~/.config/zsh ]]; then
-  git clone git@github.com:gabrielforster/zsh.git ~/.config/zsh
-else
-  echo "~/.config/zsh already present"
+dots() { git --git-dir="$HOME/.dotfiles" --work-tree="$HOME" "$@"; }
+if [[ ! -e .dotfiles ]]; then
+  git clone --bare --branch master "$url" .dotfiles
 fi
+[[ $(dots remote get-url origin) == "$url" && $(dots branch --show-current) == master ]] ||
+  { echo "Expected gabrielforster/dotfiles on master in ~/.dotfiles" >&2; exit 1; }
+dots config status.showUntrackedFiles no
+dots config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
+dots fetch origin master
+dots branch --set-upstream-to=origin/master master
 
-# --- neovim ----------------------------------------------------------------
-# Omarchy ships its own nvim config; move it aside along with the plugin
-# state, or lazy.nvim will try to reconcile two different plugin sets.
-if [[ ! -d ~/.config/nvim/.git ]]; then
-  backup ~/.config/nvim && rm -rf ~/.config/nvim
-  for d in ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim; do
-    [[ -d $d ]] && mv "$d" "$d.omarchy-backup-$ts"
-  done
-  git clone git@github.com:gabrielforster/nvim.git ~/.config/nvim
-else
-  echo "~/.config/nvim already a git checkout"
+if [[ ! -e .dotfiles/index ]]; then
+  # Keep the index absent until installation succeeds so interrupted runs retry.
+  dots ls-tree -rz --name-only HEAD > .dotfiles/install-paths
+  while IFS= read -r -d '' file; do
+    [[ $file == .config/zsh || $file == .config/nvim ]] || backup "$file"
+  done < .dotfiles/install-paths
+  rm .dotfiles/install-paths
+  dots archive HEAD -- . ':!.config/zsh' ':!.config/nvim' | tar -x
+  dots read-tree HEAD
 fi
+dots merge --ff-only origin/master
 
-# --- tmux ------------------------------------------------------------------
-# Replaces Omarchy's config wholesale. Omarchy's binds prefix C-Space with
-# C-b as prefix2; this one is C-b only. Trade-off: loses the theme-following
-# colours and the `omarchy menu tmux-keybindings` popup.
-backup ~/.config/tmux/tmux.conf
-install -Dm644 "$repo_dir/files/tmux/tmux.conf" ~/.config/tmux/tmux.conf
+# Leave each submodule on a named branch for normal edits and pushes.
+for dir in .config/zsh .config/nvim; do
+  remote=$(git config -f .gitmodules "submodule.$dir.url")
+  if [[ ! -e $dir/.git ]]; then
+    backup "$dir"
+    if [[ $dir == .config/nvim ]]; then
+      for state in .local/share/nvim .local/state/nvim .cache/nvim; do
+        backup "$state"
+      done
+    fi
+    git clone --branch master "$remote" "$dir"
+  else
+    [[ $(git -C "$dir" remote get-url origin) == "$remote" &&
+       $(git -C "$dir" branch --show-current) == master ]] ||
+      { echo "Check $dir origin and switch to master before retrying" >&2; exit 1; }
+    git -C "$dir" fetch origin master
+    git -C "$dir" merge --ff-only origin/master
+  fi
+done
+dots submodule init
 
-# --- ghostty ---------------------------------------------------------------
-# See README: this is a merge snapshot, not a pure overlay.
-backup ~/.config/ghostty/config
-install -Dm644 "$repo_dir/files/ghostty/config" ~/.config/ghostty/config
-
-# --- herdr -----------------------------------------------------------------
-backup ~/.config/herdr/config.toml
-install -Dm644 "$repo_dir/files/herdr/config.toml" ~/.config/herdr/config.toml
-sed -i "s|/home/[^/]*/\.config/scripts|$HOME/.config/scripts|g" ~/.config/herdr/config.toml
-
-# --- omasnap (screenshots) ------------------------------------------------
-# Omarchy ships no omasnap.conf, so this only adds one: autosave off.
-backup ~/.config/omasnap/omasnap.conf
-install -Dm644 "$repo_dir/files/omasnap/omasnap.conf" ~/.config/omasnap/omasnap.conf
-
-# --- helper scripts --------------------------------------------------------
-mkdir -p ~/.config/scripts
-install -m755 "$repo_dir"/files/scripts/*.sh ~/.config/scripts/
-# Display helpers are meant to be typed, so expose them on PATH without the .sh.
-mkdir -p ~/.local/bin
+# Herdr needs absolute paths to launch its hooks.
+if [[ $HOME != /home/gabriel ]]; then
+  sed -i "s|/home/gabriel/.config/scripts|$HOME/.config/scripts|g" .config/herdr/config.toml
+fi
+mkdir -p .local/bin
 for s in display-mirror display-extend; do
-  ln -sfn ~/.config/scripts/$s.sh ~/.local/bin/$s
+  ln -sfn "$HOME/.config/scripts/$s.sh" ".local/bin/$s"
 done

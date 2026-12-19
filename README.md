@@ -15,7 +15,7 @@ here — see [What Omarchy already provides](#what-omarchy-already-provides).
 
 - `scripts/` — base installers (packages, terminal, AUR, docker, shell). Run first.
 - `after/` — things that depend on `scripts/` (fonts, configs, git, runtimes, CLIs, Hyprland, shell plugins). Run after.
-- `files/` — config files deployed by `after/02-configs`, `after/06-hypr` and `after/07-plugins`.
+- `files/` — shell plugin and bar layout assets for `after/07-plugins`.
 - `run` — orchestrator that iterates over `scripts/` then `after/`.
 
 Both directories are numbered because `run` executes in sorted order and some
@@ -36,7 +36,7 @@ Run everything:
 
 ### Parameters
 
-Same flags as `dev/run` — it is the same script.
+The runner accepts the same flags as `dev/run` and stops if a step fails.
 
 | Arg                    | Effect                                                                 |
 |------------------------|------------------------------------------------------------------------|
@@ -47,14 +47,21 @@ Same flags as `dev/run` — it is the same script.
 
 ```sh
 ./run --dry                    # preview the whole run
-./run hypr                     # just the Hyprland config
+./run configs,hypr             # sync dotfiles and apply Hyprland settings
 ./run --filter mise,cli-tools  # runtimes and the CLIs that need them
 ./run --filter-out after       # base installs only
 ```
 
 ### Prerequisites
 
-`after/02-configs` clones `zsh` and `nvim` over SSH, so a working SSH key must
+`after/02-configs` installs [dotfiles](https://github.com/gabrielforster/dotfiles)
+as a bare repository in `~/.dotfiles` with home as its work tree. Dotfiles,
+Zsh and Neovim all follow `master`. Run `./run configs` to fast-forward
+them again. Git stops on conflicting edits or divergent history. Existing
+checkouts must already be on `master` with the expected SSH remotes.
+The previous X11 configurations are on `i3`.
+
+A working SSH key must
 be registered on GitHub before running it:
 
 ```sh
@@ -101,7 +108,7 @@ Where my setup and Omarchy's disagreed, and which won.
 | Runtimes | **mise** over my asdf | Already installed and driving Omarchy's own tooling. asdf-compatible (reads `.tool-versions`). Running both would mean two sets of shims fighting over `PATH`. |
 | Neovim | **my config**, Omarchy's **binary** | `~/.config/nvim` is my repo; the packaged nvim stays and updates with the system. |
 | Launcher / notifications / screenshots | **Omarchy's** | Wayland-native and themed. rofi/dunst/flameshot are X11 and behave badly under Hyprland. |
-| Screenshot saving | **Omasnap with autosave off** | Since 4.5 every capture is written to `~/Pictures/Screenshots` as well as copied. `files/omasnap/omasnap.conf` turns that off: captures go to the clipboard and preview only, and Save keeps one. |
+| Screenshot saving | **Omasnap with autosave off** | Since 4.5 every capture is written to `~/Pictures/Screenshots` as well as copied. `~/.config/omasnap/omasnap.conf` turns that off: captures go to the clipboard and preview only, and Save keeps one. |
 | tmux | **my config** over Omarchy's | Trade-off taken knowingly: loses theme-following colours and the `omarchy menu tmux-keybindings` popup, keeps my prefix and bindings. |
 | herdr | **my config** over Omarchy's | Consistency with the tmux choice — mine is `ctrl+b`, Omarchy's mirrors its own `ctrl+space` tmux. |
 | starship | **my config** | `STARSHIP_CONFIG` points at `~/.config/zsh/starship.toml`, so zsh uses mine and Omarchy's bash keeps `~/.config/starship.toml`. No conflict. |
@@ -111,7 +118,7 @@ Where my setup and Omarchy's disagreed, and which won.
 
 ## i3 → Hyprland keybindings
 
-`files/hypr/bindings.lua` carries this mapping with the reasoning inline. Summary:
+`~/.config/hypr/bindings.lua` carries this mapping with the reasoning inline. Summary:
 
 **Already identical — nothing bound.** `SUPER+Return`, `SUPER+F` (fullscreen),
 `SUPER+arrows` (focus) and every `XF86`
@@ -119,7 +126,7 @@ media/brightness key.
 
 **Shared workspaces, not per monitor.** Omarchy 4.5 gave every monitor its own
 workspaces 1-10 (each monitor owns a block of ids: laptop 1-10, external
-11-20, …) with no switch to turn it off. `files/hypr/workspaces.lua` puts back
+11-20, …) with no switch to turn it off. `~/.config/hypr/workspaces.lua` puts back
 the i3 behaviour: `SUPER+1..0` / `SUPER+Shift+1..0` address one global set of
 workspaces, `SUPER+Tab` / `SUPER+scroll` walk every workspace (`e+1`), and the
 module's per-monitor renumbering is replaced by one that folds any workspace
@@ -129,7 +136,7 @@ from `~/.config/hypr/hyprland.lua` to go back to per-monitor workspaces.
 
 **Tiling as before 4.5.** Diffing `omarchy-settings` 4.0.6 against 4.5.0, the
 layout itself is unchanged (dwindle, `preserve_split`, `force_split = 2`, same
-gaps and borders). What changed around it is undone by `files/hypr/tiling.lua`
+gaps and borders). What changed around it is undone by `~/.config/hypr/tiling.lua`
 and the unbound layout keys:
 
 - `resize_on_border` went `false` → `true`, with an 8px extended grab area, so
@@ -190,22 +197,11 @@ Hyprland these are one operation, so both keys are bound to it.
 
 ## Caveats
 
-**`files/ghostty/config` is a merge snapshot, not an overlay.** It is Omarchy's
-config with my font, padding, `window-decoration = none` and
-`mouse-hide-while-typing` edited in. If Omarchy changes its ghostty defaults,
-those changes will not appear here — re-merge against
-`/usr/share/omarchy/config/ghostty/config` when that happens. The same applies
-to `files/tmux/tmux.conf` and `files/herdr/config.toml`, which replace
-Omarchy's outright.
-
-`files/hypr/bindings.lua`, `autostart.lua`, `workspaces.lua` and `tiling.lua`
-are safe to replace wholesale — Omarchy ships the first two as empty
-user-override templates and the last two are ours. `input.lua` and
-`hyprland.lua` are *appended to* by `after/06-hypr` for
-exactly this reason, guarded so re-running does not duplicate the block.
-
-**Everything replaced is backed up** as `<name>.omarchy-backup-<timestamp>`
-next to the original.
+On first install, files that collide with dotfiles are moved under
+`~/.local/state/my-omarchy/backups/` before checkout. Machine-specific
+monitor settings stay in place. Edit shared configs in dotfiles. Commit
+Zsh and Neovim changes in their own repositories, then update the gitlinks
+in dotfiles. The installer follows each submodule’s current `master` tip.
 
 **The herdr Claude integration lives outside this repo.** `after/05-cli-tools`
 runs `herdr integration install claude`, which writes
@@ -217,7 +213,7 @@ pane layout back as bare shells. Re-run `after/05-cli-tools` (or
 `herdr integration install claude`) after a herdr update to refresh the hook
 version; `herdr integration status` shows whether it is current.
 
-## Scripts in `files/scripts/`
+## Scripts in `~/.config/scripts/`
 
 Deployed to `~/.config/scripts/`; `display-mirror` and `display-extend` are also symlinked into `~/.local/bin` so they are on `PATH`.
 

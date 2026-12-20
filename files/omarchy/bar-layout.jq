@@ -16,9 +16,20 @@
 # The keyboard layout widget is a copy of Omarchy's with a keyboard icon. It
 # takes the built-in one's place (or `omarchy plugin clone`'s), and like it,
 # hides itself on single-layout keyboards.
-| .bar.layout |= map_values(map(
-    if .id == "omarchy.keyboard-layout" or (.id | endswith(".keyboard-layout"))
-    then .id = "io.github.gabrielforster.keyboard-layout" else . end))
+# A bar can carry both (a clone switches the bar, a refresh brings the
+# built-in back), so only the first one is kept.
+| .bar.layout |= (to_entries
+    | reduce .[] as $section ({seen: false, out: []};
+        (reduce $section.value[] as $w ({seen: .seen, list: []};
+          if ($w.id | test("(^|\\.)keyboard-layout$")) then
+            if .seen then .
+            else .seen = true | .list += [$w | .id = "io.github.gabrielforster.keyboard-layout"]
+            end
+          else .list += [$w]
+          end)) as $r
+        | .seen = $r.seen
+        | .out += [{key: $section.key, value: $r.list}])
+    | .out | from_entries)
 | if any(.bar.layout[][]; .id == "io.github.gabrielforster.keyboard-layout") then .
   else .bar.layout.right |= ([{"id":"io.github.gabrielforster.keyboard-layout"}] + .)
   end

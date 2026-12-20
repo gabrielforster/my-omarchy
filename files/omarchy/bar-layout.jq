@@ -13,7 +13,12 @@
     ( .bar.layout.right | map(select(.id != "omarchy.monitor")) )
   + ( .bar.layout.right | map(select(.id == "omarchy.monitor")) )
 )
-# The built-in widget hides itself on single-layout keyboards.
-| if any(.bar.layout[][]; .id == "omarchy.keyboard-layout") then .
-  else .bar.layout.right |= ([{"id":"omarchy.keyboard-layout"}] + .)
+# The keyboard layout widget is a copy of Omarchy's with a keyboard icon. It
+# takes the built-in one's place (or `omarchy plugin clone`'s), and like it,
+# hides itself on single-layout keyboards.
+| .bar.layout |= map_values(map(
+    if .id == "omarchy.keyboard-layout" or (.id | endswith(".keyboard-layout"))
+    then .id = "io.github.gabrielforster.keyboard-layout" else . end))
+| if any(.bar.layout[][]; .id == "io.github.gabrielforster.keyboard-layout") then .
+  else .bar.layout.right |= ([{"id":"io.github.gabrielforster.keyboard-layout"}] + .)
   end

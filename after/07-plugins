@@ -82,7 +82,7 @@ fi
 # `put` adds it when missing but can ignore --after on a plugin the shell has
 # only just discovered, so `move` puts it in place on every run.
 omarchy bar put io.github.gabrielforster.dictation-language >/dev/null
-omarchy bar move io.github.gabrielforster.dictation-language --after omarchy.keyboard-layout >/dev/null
+omarchy bar move io.github.gabrielforster.dictation-language --after io.github.gabrielforster.keyboard-layout >/dev/null
 
 echo
 echo "==> Resulting right section"

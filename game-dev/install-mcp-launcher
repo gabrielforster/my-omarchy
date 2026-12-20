@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+install -Dm755 unreal-editor-mcp "$HOME/.local/bin/unreal-editor-mcp"
+mkdir -p "$HOME/.local/share/applications"
+cat > "$HOME/.local/share/applications/unreal-editor-mcp.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Unreal Editor (MCP)
+Exec="$HOME/.local/bin/unreal-editor-mcp" %f
+Icon=applications-development
+Categories=Development;
+Terminal=false
+DESKTOP

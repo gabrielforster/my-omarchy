@@ -67,3 +67,33 @@ git add .gitattributes .gitignore
 
 Commit those files with the project. Keep Config, Content, Source (if present)
 and the .uproject file in Git. Check your remote's LFS quota before pushing.
+
+## Optional Unreal MCP for T3 Code
+
+UE 5.9 includes Epic's experimental Model Context Protocol plugin. Install the
+project picker and launcher after installing Unreal, from the repo root.
+
+```sh
+omarchy pkg add zenity
+./game-dev/install-mcp-launcher
+```
+
+In T3 Code, add an enabled HTTP MCP server named `unreal` with URL
+`http://127.0.0.1:51859/mcp`. Use the environment scope to share it across
+projects. No separate proxy, API key or third-party plugin is needed.
+
+1. Create or save a project in the normal editor and close it.
+2. Open **Unreal Editor (MCP)** from the application menu and select the
+   trusted project. Alternatively run
+   `unreal-editor-mcp "$HOME/Unreal Projects/MyGame/MyGame.uproject"`.
+3. Wait for the level to load. Start a new T3 Code thread and ask the agent
+   to call Unreal's `list_toolsets`. If disconnected, reconnect the MCP client
+   after the editor finishes loading. Check the listener with
+   `ss -ltnp 'sport = :51859'` and the project log under `Saved/Logs` for
+   `LogModelContextProtocol`. Enable Model Context Protocol under Edit →
+   Plugins if disabled, then restart via the MCP launcher.
+
+The launcher enables MCP for that session on loopback. Local clients can
+inspect and change the open project. Only open one MCP project at a time.
+Close that editor to stop the endpoint. Use the regular launcher for sessions
+without MCP. An offline server while the editor is closed is expected.

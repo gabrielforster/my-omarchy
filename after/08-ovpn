@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# `ovpn`: connect to NetworkManager VPN profiles from a terminal or over SSH.
+set -euo pipefail
+
+repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+echo "==> Installing ovpn"
+install -Dm755 "$repo_dir/files/bin/ovpn" "$HOME/.local/bin/ovpn"
+echo "  installed ~/.local/bin/ovpn"

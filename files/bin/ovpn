@@ -1,0 +1,114 @@
+#!/bin/bash
+# Connect/disconnect NetworkManager VPN profiles from a terminal, including over SSH.
+# Uses the same profiles as the Omarchy OpenVPN bar plugin.
+set -uo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage:
+  ovpn                 list profiles (* = connected)
+  ovpn up [name]       connect, replacing any active VPN; part of a name is enough
+  ovpn down            disconnect
+USAGE
+}
+
+die() { echo "ovpn: $*" >&2; exit 1; }
+
+command -v nmcli >/dev/null || die "nmcli not found (this needs NetworkManager)"
+
+uuids=() names=() active=()
+load() {
+  local uuid type state name out
+  uuids=() names=() active=()
+  out=$(nmcli -t -e no -f UUID,TYPE,ACTIVE,NAME connection show) || die "could not list profiles"
+  while IFS=: read -r uuid type state name; do
+    [[ $type == vpn ]] || continue
+    uuids+=("$uuid") names+=("$name") active+=("$state")
+  done <<<"$out"
+}
+
+list() {
+  local i mark
+  (( ${#uuids[@]} )) || { echo "No VPN profiles. Import one: nmcli connection import type openvpn file FILE.ovpn"; return; }
+  for i in "${!uuids[@]}"; do
+    mark=' '; [[ ${active[i]} == yes ]] && mark='*'
+    echo "$mark ${names[i]}"
+  done
+}
+
+# NetworkManager lets the desktop session change connections, but asks SSH
+# sessions to authenticate, so use sudo when it is not already allowed.
+nm=()
+authorize() {
+  nm=(nmcli)
+  local perm
+  perm=$(nmcli -t -f PERMISSION,VALUE general permissions | sed -n 's/^org.freedesktop.NetworkManager.network-control://p')
+  [[ $perm == yes || $EUID == 0 ]] && return
+  nm=(sudo nmcli)
+  # Ask before touching the network, so a refusal changes nothing.
+  sudo -v || die "not authorized (for a one-line ssh command, use ssh -t)"
+}
+
+# Sets $target to an index: exact name, else a unique case-insensitive substring.
+find_profile() {
+  local want=${1:-} i hits=()
+  (( ${#uuids[@]} )) || die "no VPN profiles on this machine"
+  if [[ -z $want ]]; then
+    if (( ${#uuids[@]} == 1 )); then target=0; return; fi
+    [[ -t 0 ]] || die "which profile? $(printf '%s  ' "${names[@]}")"
+    local PS3="VPN number: " choice
+    select choice in "${names[@]}"; do
+      [[ -n $choice ]] && { target=$((REPLY - 1)); return; }
+    done
+    exit 1
+  fi
+  for i in "${!names[@]}"; do
+    [[ ${names[i]} == "$want" ]] && { target=$i; return; }
+    [[ ${names[i],,} == *"${want,,}"* ]] && hits+=("$i")
+  done
+  case ${#hits[@]} in
+    1) target=${hits[0]} ;;
+    0) die "no profile matches '$want'" ;;
+    *) echo "ovpn: '$want' matches several profiles:" >&2
+       for i in "${hits[@]}"; do echo "  ${names[i]}" >&2; done
+       exit 1 ;;
+  esac
+}
+
+up() {
+  local i ask=()
+  find_profile "${1:-}"
+  [[ ${active[target]} == yes ]] && { echo "Already connected: ${names[target]}"; return; }
+  authorize
+  # Routes can change under the SSH session; finish even if it drops.
+  trap '' HUP
+  for i in "${!uuids[@]}"; do
+    [[ ${active[i]} == yes ]] || continue
+    "${nm[@]}" connection down uuid "${uuids[i]}" >/dev/null || die "could not disconnect ${names[i]}"
+    echo "Disconnected: ${names[i]}"
+  done
+  # Prompt for a password only if the profile has none saved.
+  [[ -t 0 ]] && ask=(--ask)
+  "${nm[@]}" "${ask[@]}" --wait 40 connection up uuid "${uuids[target]}" >/dev/null || die "could not connect ${names[target]}"
+  echo "Connected: ${names[target]}"
+}
+
+down() {
+  local i
+  [[ " ${active[*]} " == *" yes "* ]] || { echo "No VPN connected."; return; }
+  authorize
+  trap '' HUP
+  for i in "${!uuids[@]}"; do
+    [[ ${active[i]} == yes ]] || continue
+    "${nm[@]}" connection down uuid "${uuids[i]}" >/dev/null || die "could not disconnect ${names[i]}"
+    echo "Disconnected: ${names[i]}"
+  done
+}
+
+case ${1:-list} in
+  list|ls|status) load; list ;;
+  up|connect) load; up "${2:-}" ;;
+  down|disconnect) load; down ;;
+  -h|--help|help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

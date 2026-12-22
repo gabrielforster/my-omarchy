@@ -14,8 +14,8 @@ here — see [What Omarchy already provides](#what-omarchy-already-provides).
 ## Layout
 
 - `scripts/` — base installers (packages, terminal, AUR, docker, shell). Run first.
-- `after/` — things that depend on `scripts/` (fonts, configs, git, runtimes, CLIs, Hyprland, shell plugins). Run after.
-- `files/` — shell plugin and bar layout assets for `after/07-plugins`.
+- `after/` — things that depend on `scripts/` (fonts, configs, git, runtimes, CLIs, Hyprland, shell plugins, `ovpn`). Run after.
+- `files/` — shell plugin and bar layout assets for `after/07-plugins`, and the `ovpn` command for `after/08-ovpn`.
 - `run` — orchestrator that iterates over `scripts/` then `after/`.
 
 Both directories are numbered because `run` executes in sorted order and some
@@ -387,6 +387,22 @@ changes nothing.
 
 Plugins are installed with `omarchy plugin add <url> --yes`, deliberately
 without `--enable`, because placement is the jq step's job.
+
+## VPN from the terminal
+
+`after/08-ovpn` installs `ovpn`, which drives the same NetworkManager profiles
+as the `dimitar.openvpn` bar widget, so a VPN can be switched over SSH:
+
+```sh
+ovpn              # list profiles, * = connected
+ovpn up <name>    # connect, replacing any active VPN; part of a name is enough
+ovpn down         # disconnect
+ssh -t <host> ovpn up <name>
+```
+
+Profiles and credentials stay in NetworkManager; none belong in this repo.
+NetworkManager makes SSH sessions authenticate, so `ovpn` uses `sudo` there,
+and `ssh` needs `-t` for the password prompt.
 
 ## TODO
 

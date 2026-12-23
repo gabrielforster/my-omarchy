@@ -1,0 +1,12 @@
+[Unit]
+Description=Prefer AAC when LibrePods activates AirPods playback
+PartOf=graphical-session.target
+After=pipewire-pulse.service
+
+[Service]
+ExecStart=%h/.local/bin/airpods-aac
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Restore AAC after LibrePods selects its playback profile.
+set -euo pipefail
+
+repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+echo "==> Installing AirPods AAC preference"
+install -Dm755 "$repo_dir/files/bin/airpods-aac" "$HOME/.local/bin/airpods-aac"
+install -Dm644 "$repo_dir/files/systemd/user/airpods-aac.service" \
+  "$HOME/.config/systemd/user/airpods-aac.service"
+systemctl --user daemon-reload
+systemctl --user enable airpods-aac.service
+systemctl --user restart airpods-aac.service

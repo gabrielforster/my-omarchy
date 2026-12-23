@@ -14,8 +14,8 @@ here — see [What Omarchy already provides](#what-omarchy-already-provides).
 ## Layout
 
 - `scripts/` — base installers (packages, terminal, AUR, docker, shell, swap). Run first.
-- `after/` — things that depend on `scripts/` (fonts, configs, git, runtimes, CLIs, Hyprland, shell plugins, `ovpn`). Run after.
-- `files/` — shell plugin and bar layout assets for `after/07-plugins`, and the `ovpn` command for `after/08-ovpn`.
+- `after/` — things that depend on `scripts/` (fonts, configs, git, runtimes, CLIs, Hyprland, shell plugins, `ovpn`, AirPods AAC). Run after.
+- `files/` — shell plugin and bar layout assets for `after/07-plugins`, the `ovpn` command, and the AirPods AAC script and systemd user unit.
 - `run` — orchestrator that iterates over `scripts/` then `after/`.
 
 Both directories are numbered because `run` executes in sorted order and some
@@ -388,6 +388,20 @@ changes nothing.
 
 Plugins are installed with `omarchy plugin add <url> --yes`, deliberately
 without `--enable`, because placement is the jq step's job.
+
+## AirPods playback
+
+LibrePods can override WirePlumber’s saved codec on reconnect. The
+`airpods-aac.service` user service checks playback at startup and whenever
+LibrePods logs `A2DP profile activated`. It uses `pactl` and `jq` to select AAC
+when available, leaving microphone mode and other devices alone.
+
+Run `./run --filter airpods-aac` to install or update the service. For a
+different pair, find the card with `pactl list short cards` and update
+`card` in [files/bin/airpods-aac](files/bin/airpods-aac) before installing.
+
+Check it with `systemctl --user status airpods-aac.service`. To stop it and
+disable it at login, run `systemctl --user disable --now airpods-aac.service`.
 
 ## VPN from the terminal
 

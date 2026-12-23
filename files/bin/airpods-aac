@@ -1,0 +1,23 @@
+#!/usr/bin/bash
+export LC_ALL=C
+card=bluez_card.20_F4_D4_67_36_21
+
+prefer_aac() {
+    local profile
+    profile=$(pactl -f json list cards | jq -r --arg card "$card" '
+        .[] | select(.name == $card and (.active_profile | startswith("a2dp-sink")))
+        | .active_profile as $active | .profiles | to_entries[]
+        | select(.value.available and (.value.description | contains("codec AAC)")))
+        | select(.key != $active) | .key' )
+    if [[ -n $profile ]]; then
+        pactl set-card-profile "$card" "$profile" && echo "Selected AAC for AirPods"
+    fi
+}
+
+# LibrePods overrides WirePlumber's saved profile on connection.
+prefer_aac
+journalctl --user -u librepods.service -n 0 -f -o cat -g 'A2DP profile activated' |
+while IFS= read -r _; do
+    sleep 1
+    prefer_aac
+done

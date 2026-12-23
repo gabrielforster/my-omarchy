@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Omarchy sets vm.swappiness=1, which drops cached files before it touches
+# swap. Swap here is zram (compressed RAM), usually much faster than reading
+# files back from disk, so let the kernel compress idle app memory too.
+#
+# The name must sort after Omarchy's 99-omarchy-sysctl.conf to win.
+#
+# To undo, go back to Omarchy's value (and delete this script, or the next
+# ./run sets it again):
+#   sudo rm /etc/sysctl.d/99-zz-swappiness.conf
+#   sudo sysctl vm.swappiness=1
+echo "vm.swappiness=100" | sudo tee /etc/sysctl.d/99-zz-swappiness.conf >/dev/null
+sudo sysctl -p /etc/sysctl.d/99-zz-swappiness.conf

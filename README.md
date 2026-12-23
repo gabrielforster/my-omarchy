@@ -13,7 +13,7 @@ here — see [What Omarchy already provides](#what-omarchy-already-provides).
 
 ## Layout
 
-- `scripts/` — base installers (packages, terminal, AUR, docker, shell). Run first.
+- `scripts/` — base installers (packages, terminal, AUR, docker, shell, swap). Run first.
 - `after/` — things that depend on `scripts/` (fonts, configs, git, runtimes, CLIs, Hyprland, shell plugins, `ovpn`). Run after.
 - `files/` — shell plugin and bar layout assets for `after/07-plugins`, and the `ovpn` command for `after/08-ovpn`.
 - `run` — orchestrator that iterates over `scripts/` then `after/`.
@@ -105,6 +105,7 @@ Where my setup and Omarchy's disagreed, and which won.
 |---|---|---|
 | Terminal | **ghostty** over Omarchy's foot | Kept my config. Installed via `omarchy install terminal ghostty`, which also sets it as the `xdg-terminal-exec` default — that is why `SUPER+Return` needs no keybinding override. |
 | Shell | **zsh** over Omarchy's bash | Kept my modular config. Omarchy's bash config is untouched. |
+| Swap | **`vm.swappiness=100`** over Omarchy's 1 | Swap is zram, so compressing idle app memory is usually cheaper than dropping cached files and rereading them from disk. It only matters when RAM is nearly full. Set by `scripts/06-swap`. |
 | Runtimes | **mise** over my asdf | Already installed and driving Omarchy's own tooling. asdf-compatible (reads `.tool-versions`). Running both would mean two sets of shims fighting over `PATH`. |
 | Neovim | **my config**, Omarchy's **binary** | `~/.config/nvim` is my repo; the packaged nvim stays and updates with the system. |
 | Launcher / notifications / screenshots | **Omarchy's** | Wayland-native and themed. rofi/dunst/flameshot are X11 and behave badly under Hyprland. |

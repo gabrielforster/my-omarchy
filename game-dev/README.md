@@ -74,13 +74,14 @@ UE 5.9 includes Epic's experimental Model Context Protocol plugin. Install the
 project picker and launcher after installing Unreal, from the repo root.
 
 ```sh
-omarchy pkg add zenity
+omarchy pkg add zenity uv
 ./game-dev/install-mcp-launcher
+./game-dev/install-mcp-bridge
 ```
 
 In T3 Code, add an enabled HTTP MCP server named `unreal` with URL
-`http://127.0.0.1:51859/mcp`. Use the environment scope to share it across
-projects. No separate proxy, API key or third-party plugin is needed.
+`http://127.0.0.1:51860/mcp`. Use the environment scope to share it across
+projects. The local bridge starts at login and restarts on failure.
 
 1. Create or save a project in the normal editor and close it.
 2. Open **Unreal Editor (MCP)** from the application menu and select the
@@ -95,5 +96,11 @@ projects. No separate proxy, API key or third-party plugin is needed.
 
 The launcher enables MCP for that session on loopback. Local clients can
 inspect and change the open project. Only open one MCP project at a time.
-Close that editor to stop the endpoint. Use the regular launcher for sessions
-without MCP. An offline server while the editor is closed is expected.
+Closing the editor stops its listener on port 51859. The bridge on port
+51860 keeps advertising the four UE 5.9 tool schemas in unreal-tools.json.
+Calls connect to the editor on demand and report when no project is open.
+Use the ordinary launcher for projects that should stay disconnected.
+
+Check the bridge with `systemctl --user status unreal-mcp` and inspect logs
+with `journalctl --user -u unreal-mcp -n 30`. To remove it from startup,
+run `systemctl --user disable --now unreal-mcp` and disable the T3 entry too.

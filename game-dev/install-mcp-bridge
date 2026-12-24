@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+base="$HOME/.local/share/unreal-mcp-bridge"
+mkdir -p "$base" "$HOME/.config/systemd/user"
+[[ -x $base/venv/bin/python ]] || uv venv "$base/venv"
+uv pip install --python "$base/venv/bin/python" 'mcp==1.30.0'
+install -m644 unreal-bridge.py unreal-tools.json "$base/"
+cat > "$HOME/.config/systemd/user/unreal-mcp.service" <<'UNIT'
+[Unit]
+Description=Unreal MCP bridge for local clients
+
+[Service]
+ExecStart=%h/.local/share/unreal-mcp-bridge/venv/bin/python %h/.local/share/unreal-mcp-bridge/unreal-bridge.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
+UNIT
+systemctl --user daemon-reload
+systemctl --user enable unreal-mcp.service
+systemctl --user restart unreal-mcp.service
